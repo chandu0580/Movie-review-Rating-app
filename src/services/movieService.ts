@@ -91,7 +91,7 @@ export interface UserReview {
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
 
-// TMDB API key - safe to store in frontend code as it's a public API
+// TMDB API key - safe to store in frontend code as it's a public API  
 const API_KEY = 'afcf9c1409c4c2d5f9ac68c8eef6598b';
 
 class MovieService {
