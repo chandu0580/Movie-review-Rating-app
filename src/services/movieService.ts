@@ -91,9 +91,8 @@ export interface UserReview {
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
 
-// This would normally come from environment variables
-// For demo purposes, using a placeholder - users will add their own key
-const API_KEY = process.env.TMDB_API_KEY || 'demo_key';
+// TMDB API key - safe to store in frontend code as it's a public API
+const API_KEY = 'afcf9c1409c4c2d5f9ac68c8eef6598b';
 
 class MovieService {
   private apiKey: string;
