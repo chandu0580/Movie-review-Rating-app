@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Film, Star, TrendingUp } from "lucide-react";
+import { Film, Star, TrendingUp, Languages } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 import MovieCard from "@/components/MovieCard";
 import MovieDetails from "@/components/MovieDetails";
+import LanguageCarousel from "@/components/LanguageCarousel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Movie, movieService } from "@/services/movieService";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Movie, movieService, LANGUAGE_CATEGORIES, LanguageKey } from "@/services/movieService";
 import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
@@ -14,6 +16,7 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMovie, setSelectedMovie] = useState<number | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [activeTab, setActiveTab] = useState("popular");
   const { toast } = useToast();
 
   // Load popular movies on initial load
@@ -137,10 +140,10 @@ const Index = () => {
 
       {/* Movies Section */}
       <div className="container mx-auto px-6 py-12">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            {isSearching ? (
-              <>
+        {isSearching ? (
+          <>
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-3">
                 <h2 className="text-2xl font-bold">
                   Search Results for "{searchQuery}"
                 </h2>
@@ -151,61 +154,129 @@ const Index = () => {
                 >
                   Clear Search
                 </Button>
-              </>
-            ) : (
-              <>
-                <TrendingUp className="w-6 h-6 text-primary" />
-                <h2 className="text-2xl font-bold">Popular Movies</h2>
-              </>
-            )}
-          </div>
-          
-          <div className="text-sm text-muted-foreground">
-            {movies.length} movie{movies.length !== 1 ? 's' : ''} found
-          </div>
-        </div>
+              </div>
+              
+              <div className="text-sm text-muted-foreground">
+                {movies.length} movie{movies.length !== 1 ? 's' : ''} found
+              </div>
+            </div>
 
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {[...Array(10)].map((_, i) => (
-              <Card key={i} className="cinema-card animate-pulse">
-                <CardContent className="p-0">
-                  <div className="bg-muted h-[300px] rounded-t-lg" />
-                  <div className="p-4 space-y-3">
-                    <div className="h-6 bg-muted rounded" />
-                    <div className="h-4 bg-muted rounded w-3/4" />
-                    <div className="h-16 bg-muted rounded" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : movies.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {movies.map((movie) => (
-              <MovieCard
-                key={movie.id}
-                movie={movie}
-                onClick={handleMovieClick}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <Film className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
-            <h3 className="text-xl font-semibold mb-2">No movies found</h3>
-            <p className="text-muted-foreground mb-6">
-              {isSearching 
-                ? `No results for "${searchQuery}". Try a different search term.`
-                : "Unable to load movies. Please check your internet connection."
-              }
-            </p>
-            {isSearching && (
-              <Button onClick={() => handleSearch("")} variant="outline">
-                Show Popular Movies
-              </Button>
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {[...Array(10)].map((_, i) => (
+                  <Card key={i} className="cinema-card animate-pulse">
+                    <CardContent className="p-0">
+                      <div className="bg-muted h-[300px] rounded-t-lg" />
+                      <div className="p-4 space-y-3">
+                        <div className="h-6 bg-muted rounded" />
+                        <div className="h-4 bg-muted rounded w-3/4" />
+                        <div className="h-16 bg-muted rounded" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : movies.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {movies.map((movie) => (
+                  <MovieCard
+                    key={movie.id}
+                    movie={movie}
+                    onClick={handleMovieClick}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <Film className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <h3 className="text-xl font-semibold mb-2">No movies found</h3>
+                <p className="text-muted-foreground mb-6">
+                  `No results for "${searchQuery}". Try a different search term.`
+                </p>
+                <Button onClick={() => handleSearch("")} variant="outline">
+                  Show Popular Movies
+                </Button>
+              </div>
             )}
-          </div>
+          </>
+        ) : (
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid grid-cols-2 w-full max-w-md mx-auto mb-8">
+              <TabsTrigger value="popular" className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Popular
+              </TabsTrigger>
+              <TabsTrigger value="languages" className="flex items-center gap-2">
+                <Languages className="w-4 h-4" />
+                By Language
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="popular">
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3">
+                  <TrendingUp className="w-6 h-6 text-primary" />
+                  <h2 className="text-2xl font-bold">Popular Movies</h2>
+                </div>
+                
+                <div className="text-sm text-muted-foreground">
+                  {movies.length} movie{movies.length !== 1 ? 's' : ''} found
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                  {[...Array(10)].map((_, i) => (
+                    <Card key={i} className="cinema-card animate-pulse">
+                      <CardContent className="p-0">
+                        <div className="bg-muted h-[300px] rounded-t-lg" />
+                        <div className="p-4 space-y-3">
+                          <div className="h-6 bg-muted rounded" />
+                          <div className="h-4 bg-muted rounded w-3/4" />
+                          <div className="h-16 bg-muted rounded" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : movies.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                  {movies.map((movie) => (
+                    <MovieCard
+                      key={movie.id}
+                      movie={movie}
+                      onClick={handleMovieClick}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-16">
+                  <Film className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                  <h3 className="text-xl font-semibold mb-2">No movies found</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Unable to load movies. Please check your internet connection.
+                  </p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="languages">
+              <div className="flex items-center gap-3 mb-8">
+                <Languages className="w-6 h-6 text-primary" />
+                <h2 className="text-2xl font-bold">Movies by Language</h2>
+              </div>
+
+              <div className="space-y-8">
+                {(Object.keys(LANGUAGE_CATEGORIES) as LanguageKey[]).map((languageKey) => (
+                  <LanguageCarousel
+                    key={languageKey}
+                    languageKey={languageKey}
+                    onMovieClick={handleMovieClick}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
         )}
       </div>
 

@@ -6,17 +6,16 @@ import StarRating from "./StarRating";
 
 interface MovieCardProps {
   movie: Movie;
-  onClick?: (movie: Movie) => void;
+  onClick: (movie: Movie) => void;
+  compact?: boolean;
 }
 
-const MovieCard = ({ movie, onClick }: MovieCardProps) => {
+const MovieCard = ({ movie, onClick, compact = false }: MovieCardProps) => {
   const userRating = movieService.getUserRating(movie.id);
   const releaseYear = movie.release_date ? new Date(movie.release_date).getFullYear() : 'TBA';
   
   const handleClick = () => {
-    if (onClick) {
-      onClick(movie);
-    }
+    onClick(movie);
   };
 
   return (
@@ -25,11 +24,11 @@ const MovieCard = ({ movie, onClick }: MovieCardProps) => {
       onClick={handleClick}
     >
       <CardContent className="p-0">
-        <div className="relative overflow-hidden rounded-t-lg">
+        <div className={`relative overflow-hidden rounded-t-lg ${compact ? 'aspect-[2/3]' : ''}`}>
           <img
             src={movieService.getPosterUrl(movie.poster_path)}
             alt={movie.title}
-            className="w-full h-[300px] object-cover movie-poster transition-transform duration-300 group-hover:scale-110"
+            className={`w-full object-cover movie-poster transition-transform duration-300 group-hover:scale-110 ${compact ? 'h-full' : 'h-[300px]'}`}
             loading="lazy"
           />
           {userRating && (
@@ -43,15 +42,17 @@ const MovieCard = ({ movie, onClick }: MovieCardProps) => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
         
-        <div className="p-4 space-y-3">
+        <div className={`space-y-3 ${compact ? 'p-3' : 'p-4'}`}>
           <div>
-            <h3 className="font-semibold text-lg line-clamp-2 group-hover:gradient-text transition-all duration-300">
+            <h3 className={`font-semibold line-clamp-2 group-hover:gradient-text transition-all duration-300 ${compact ? 'text-sm' : 'text-lg'}`}>
               {movie.title}
             </h3>
-            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
-              <Calendar className="w-4 h-4" />
-              <span>{releaseYear}</span>
-            </div>
+            {!compact && (
+              <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                <Calendar className="w-4 h-4" />
+                <span>{releaseYear}</span>
+              </div>
+            )}
           </div>
           
           <div className="flex items-center justify-between">
@@ -65,9 +66,11 @@ const MovieCard = ({ movie, onClick }: MovieCardProps) => {
             </Badge>
           </div>
           
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {movie.overview}
-          </p>
+          {!compact && (
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              {movie.overview}
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>

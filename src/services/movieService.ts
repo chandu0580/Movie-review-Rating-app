@@ -141,6 +141,24 @@ class MovieService {
     }
   }
 
+  // Get movies by language/region
+  async getMoviesByLanguage(language: string, region: string = 'IN', page: number = 1): Promise<TMDBResponse> {
+    try {
+      const response = await fetch(
+        `${TMDB_BASE_URL}/discover/movie?api_key=${this.apiKey}&with_original_language=${language}&region=${region}&page=${page}&sort_by=popularity.desc`
+      );
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error(`Error fetching ${language} movies:`, error);
+      throw error;
+    }
+  }
+
   // Get movie details
   async getMovieDetails(movieId: number): Promise<MovieDetails> {
     try {
@@ -216,5 +234,21 @@ class MovieService {
     return null;
   }
 }
+
+// Language configurations for different regions
+export const LANGUAGE_CATEGORIES = {
+  english: { code: 'en', name: 'English', region: 'US' },
+  hindi: { code: 'hi', name: 'Hindi', region: 'IN' },
+  telugu: { code: 'te', name: 'Telugu', region: 'IN' },
+  tamil: { code: 'ta', name: 'Tamil', region: 'IN' },
+  kannada: { code: 'kn', name: 'Kannada', region: 'IN' },
+  malayalam: { code: 'ml', name: 'Malayalam', region: 'IN' },
+  marathi: { code: 'mr', name: 'Marathi', region: 'IN' },
+  bengali: { code: 'bn', name: 'Bengali', region: 'IN' },
+  punjabi: { code: 'pa', name: 'Punjabi', region: 'IN' },
+  gujarati: { code: 'gu', name: 'Gujarati', region: 'IN' }
+} as const;
+
+export type LanguageKey = keyof typeof LANGUAGE_CATEGORIES;
 
 export const movieService = new MovieService();
